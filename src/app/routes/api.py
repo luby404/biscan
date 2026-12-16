@@ -1,4 +1,4 @@
-from flask import Blueprint, request
+from flask import Blueprint, current_app, request
 from flask_cors import CORS
 
 try:
@@ -13,22 +13,22 @@ api = Blueprint("api", __name__, url_prefix="/api/v1")
 CORS(api, origins="*", methods=["POST", "OPTIONS"])
 
 
+def erro(msg: str, codigo: int):
+    return Response(msg=msg, status=False, data={}).model_dump(), codigo
+
+
 @api.post("/")
 def extract_data():
     file = request.files.get("image")
 
     if file is None or not file.filename:
-        return Response(
-            msg="Não foi possível encontrar os dados. verifique a qualidade e o QRcode e o parametro 'image'",
-            status=False,
-            data={},
-        ).model_dump(), 400
+        return erro("Envia a foto do BI no parâmetro 'image'.", 400)
 
     try:
-        return format_data_user_service(file.stream).model_dump()
-    except Exception:
-        return Response(
-            msg="Ouve um erro ao ler o arquivo.",
-            status=False,
-            data={},
-        ).model_dump(), 422
+        resposta = format_data_user_service(file.stream)
+    except Exception as falha:
+        # Só o tipo: a mensagem pode conter dados pessoais.
+        current_app.logger.error("Falha ao ler o BI: %s", type(falha).__name__)
+        return erro("Houve um erro ao ler o ficheiro.", 500)
+
+    return resposta.model_dump(), 200 if resposta.status else 422

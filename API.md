@@ -59,6 +59,6 @@ Quando o campo `image` não é enviado:
 
 ## Observações
 
-- O endpoint não retorna códigos HTTP específicos para os resultados de validação; as respostas atuais usam o comportamento padrão do Flask.
+- Códigos HTTP: `200` dados lidos; `400` sem ficheiro; `413` ficheiro maior que 10 MB; `422` não foi possível ler o QR; `500` erro no servidor.
 - A extração depende da qualidade da imagem e da legibilidade do código.
 - Para obter todos os dados esperados, o conteúdo decodificado deve seguir o formato reconhecido pelo serviço.
